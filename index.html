@@ -276,15 +276,23 @@ function liveOnline(bet){const u=me(),L=fbdb.ref("lobby/live"),my=L.child(DB.s),
  const scan=async()=>{if(done)return;const mm=(await my.once("value")).val();if(!mm)return;const s=await L.orderByChild("k").equalTo(key).once("value");let b=null;s.forEach(c=>{const v=c.val();if(c.key!=DB.s&&v.t<mm.t&&(!b||v.t<b.v.t))b={k:c.key,v}});
   if(b&&!done){const r=await L.child(b.k).transaction(c=>c?null:undefined);if(r.committed&&!done){clean();const id=fbdb.ref("matches").push().key;await fbdb.ref("invites/"+b.k).set({id,n:u.name});found(id,1,b.v.n,bet)}}};
  iv=setInterval(scan,1500);setTimeout(scan,600)}
-function amikalOnline(bet){const u=me(),code=$("cdi").value;let ref,dn=false;const end=()=>{dn=true;ref&&(ref.off(),ref.child("g").off());stop()};cancel=()=>{end();if(ref&&!code)ref.remove()};
- if(code.length==6){ref=fbdb.ref("rooms/"+code);wait("Ap verifye kod la…","Kod: "+code);
-  ref.once("value").then(async s=>{const c=s.val();if(dn)return;if(!c||c.g||c.h==DB.s){end();return toast("Pa gen moun ki konekte ak kod sa.")}
+function amikalOnline(bet){const u=me(),code=$("cdi").value;let ref,dn=false,host=false;
+ const end=()=>{dn=true;ref&&(ref.off(),ref.child("g").off());stop()};
+ cancel=()=>{const h=host;end();if(ref&&h)ref.remove()};
+ const hostIt=(c,mid)=>{host=true;$("cdi").value=c;wait("Kod ou: "+c,"Bay zanmi w kod sa (prive). Ap tann li konekte…");ref.onDisconnect().remove();
+  ref.on("value",s=>{const v=s.val();if(v&&v.g&&v.gn&&!dn){host=false;end();ref.remove();askMic(()=>start(v.gn,bet,0,mid))}})};
+ const mid=fbdb.ref("matches").push().key;
+ if(code){ref=fbdb.ref("rooms/"+code);wait("Ap konekte…","Kod: "+code);
+  /* kreye sal la si li pa egziste, sinon antre ladan (atomik: pa gen konfli si de moun tape kod la an menm tan) */
+  ref.transaction(c=>c===null?{h:DB.s,hn:u.name,mid,bet}:undefined).then(async r=>{if(dn)return;
+   if(r.committed)return hostIt(code,mid);
+   const c=r.snapshot.val();
+   if(!c||c.g||(c.h==DB.s&&code!="DEV123")){end();return toast("Kod sa deja an itilizasyon.")}
    if(c.bet>u.coins){end();return toast("Ou pa gen ase kob pou miz sa a ("+c.bet+").")}
-   const r=await ref.child("g").transaction(x=>x?undefined:DB.s);if(!r.committed){end();return toast("Kod sa gen yon moun deja.")}
-   await ref.child("gn").set(u.name);end();askMic(()=>start(c.hn,c.bet,1,c.mid))})}
- else{const c=rc(),mid=fbdb.ref("matches").push().key;ref=fbdb.ref("rooms/"+c);$("cdi").value=c;wait("Kod ou: "+c,"Bay zanmi w kod sa (prive). Ap tann li konekte…");
-  ref.onDisconnect().remove();ref.set({h:DB.s,hn:u.name,mid,bet});
-  ref.on("value",s=>{const v=s.val();if(v&&v.g&&v.gn&&!dn){end();ref.remove();askMic(()=>start(v.gn,bet,0,mid))}})}}
+   const g=await ref.child("g").transaction(x=>x?undefined:DB.s);if(!g.committed){end();return toast("Kod sa gen yon moun deja.")}
+   await ref.child("gn").set(u.name);end();askMic(()=>start(c.hn,c.bet,1,c.mid))
+  }).catch(()=>{end();toast("Pwoblèm koneksyon. Eseye ankò.")})}
+ else{const c=rc();ref=fbdb.ref("rooms/"+c);ref.set({h:DB.s,hn:u.name,mid,bet});hostIt(c,mid)}}
 
 /* ---- emoji, vwa, reyaksyon ---- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),pk=a=>a[Math.random()*a.length|0];
