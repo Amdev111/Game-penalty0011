@@ -475,15 +475,15 @@ $("mtl").onclick=async()=>{SFX.click();const e=$("mte"),nm=$("mtn").value.trim()
   const rq=fbdb.ref("mt/req/"+key);ref.onDisconnect().remove();rq.onDisconnect().remove();
   await ref.child("p/"+DB.s).set({n:u.name,t:now});await rq.set({nm,h:DB.s,hn:u.name,cap:MTCAP,t:now});
   $("mtn").value="";enterRoom(key,true)}
- catch(x){e.textContent="Pwoblèm koneksyon. Eseye ankò."}finally{b.disabled=false}};
+ catch(x){e.textContent="Pwoblèm koneksyon: "+((x&&(x.code||x.message))||"?")}finally{b.disabled=false}};
 
 /* ---- antre nan yon demand (maksimòm 12, atomik) ---- */
-async function mtJoin(key){try{const ref=fbdb.ref("mt/rooms/"+key),r=(await ref.once("value")).val();
- if(!r||r.st!="lobby")return toast("Demand sa a fini.");
- const x=await ref.child("p").transaction(c=>{c=c||{};if(c[DB.s])return c;if(Object.keys(c).length>=r.cap)return;c[DB.s]={n:me().name,t:Date.now()};return c});
- if(!x.committed)return toast("Demand lan plen (maks "+r.cap+" moun).");
- ref.child("p/"+DB.s).onDisconnect().remove();enterRoom(key,false)}catch(e){toast("Pwoblèm koneksyon. Eseye ankò.")}}
-function enterRoom(key,host){MTK=key;MTHOST=host;MTREF=fbdb.ref("mt/rooms/"+key);selCaps=[];mtLock=false;MTSTART=false;LR=null;$("mrb").innerHTML="";MTREF.on("value",s=>mtRender(s.val()));go("mr",false)}
+async function mtJoin(key){try{const ref=fbdb.ref("mt/rooms/"+key),cap=(reqD[key]||{}).cap;
+ if(!cap)return toast("Demand sa a fini.");
+ const x=await ref.child("p").transaction(c=>{c=c||{};if(c[DB.s])return c;if(Object.keys(c).length>=cap)return;c[DB.s]={n:me().name,t:Date.now()};return c});
+ if(!x.committed)return toast("Demand lan plen (maks "+cap+" moun).");
+ ref.child("p/"+DB.s).onDisconnect().remove();enterRoom(key,false)}catch(e){toast("Pwoblèm koneksyon: "+((e&&(e.code||e.message))||"?"))}}
+function enterRoom(key,host){MTK=key;MTHOST=host;MTREF=fbdb.ref("mt/rooms/"+key);selCaps=[];mtLock=false;MTSTART=false;LR=null;$("mrb").innerHTML="";MTREF.on("value",s=>mtRender(s.val()),e=>{toast("Pa gen aksè nan sal la: "+((e&&(e.code||e.message))||"?"));mtQuit()});go("mr",false)}
 async function mtQuit(){const r=MTREF,k=MTK;if(!r)return;r.off();MTREF=null;MTK=null;
  try{if(MTHOST){await r.remove();fbdb.ref("mt/req/"+k).remove()}else{r.child("p/"+DB.s).remove();r.child("w/"+DB.s).remove()}}catch(e){}
  stack=["hm"];go("mt",false)}
