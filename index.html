@@ -95,6 +95,7 @@ input{width:100%;padding:11px;border-radius:8px;border:0;background:#333a44;colo
 #mi2{position:absolute;top:80px;left:0;right:0;text-align:center;font-size:12px;text-shadow:0 1px 4px #000;pointer-events:none;z-index:5;display:none}
 #gm.mt #mi2{display:block}#gm.mt #pz{display:none}#gm.mt #rl{top:104px}
 .tcd ul{padding-left:4px}
+#gm.mt .hb.r em{background:#111;color:#fff}#gm.mt .hb.r div{background:rgba(15,15,15,.9)}
 </style></head><body><div id="app">
 <button id="bk" aria-label="Retounen">➜</button><button id="sn" aria-label="Son">🔊</button><button id="gr" aria-label="Paramèt">⚙</button>
 
@@ -587,7 +588,9 @@ async function turnMT(){if(!G.on)return;
   rt.textContent=iS?"":"🧤";rt.style.border=iS?"3px solid #fbbf24":"0";rt.style.fontSize=iS?"":"34px";rt.style.display="none";
   ["ca","cb2","cc"].forEach(i=>{const b=$(i);b.style.display=iS?"block":"none";b.classList.remove("rd");b.classList.add("dm")})}
  $("ms").textContent="";$("mi2").innerHTML="⚽ <b>"+esc(sh.n)+"</b> (Ekip "+"AB"[T]+") ➜ 🧤 <b>"+esc(kp.n)+"</b> (Ekip "+"AB"[O]+")";
- guide(iS?"s":iK?"k":null,iS?"s0":"k0");zg.visible=!!(iS||iK);drawZ(-1);$("ht").textContent=iS||iK?"":"👀 "+sh.n+" ap prepare choute…";await sleep(700);
+ guide(iS?"s":iK?"k":null,iS?"s0":"k0");zg.visible=!!(iS||iK);drawZ(-1);$("ht").textContent=iS||iK?"":"👀 "+sh.n+" ap prepare choute…";
+ {const an=iS?"⚽ Se ou k ap choute kounya!":iK?"🧤 Gadyen, ou k ap pare kounya!":G.tm==T?"⚽ Se ekip ou k ap choute — "+esc(sh.n):G.tm==O?"🛡 Pare w! Se ekip ou k ap pare":"";
+  $("ms").style.fontSize="20px";$("ms").innerHTML=an;await sleep(an?2200:700);$("ms").style.fontSize="";$("ms").textContent=""}
  let p=null;if(iS||iK)p=await input(iK);if(!G.on)return;zg.visible=false;guide(null);
  $("ht").textContent=iS||iK?"⏳ Ap tann "+(iS?"gadyen an":"choutè a")+"…":"👀 "+sh.n+" ap choute…";["ca","cb2","cc"].forEach(i=>{$(i).style.display="none";$(i).classList.remove("rd")});
  const mr=fbdb.ref("matches/"+G.net+"/m/"+nk),def={x:0,y:.6,t:"B"};let t,kz;
