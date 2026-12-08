@@ -230,7 +230,7 @@ const need=l=>Math.max(1,l-9);
 function home(){const u=me();$("nm").textContent=u.name;$("co").textContent=u.coins+" ht";
  $("lvi").textContent="Nivo "+u.lvl+" · "+u.wins+"/"+need(u.lvl);$("b1").innerHTML="<b>Nivo</b><br>"+u.lvl+"<br>Pou monte: "+(need(u.lvl)-u.wins)+" viktwa";$("b2").innerHTML="<b>Match time</b><br>Jwe an ekip<br>Kreye oswa antre";
  $("stt").innerHTML="Seyans jwe: "+u.pl+"<br>Seyans pedi: "+u.l+"<br>Seyans genyen: "+u.w;$("act").innerHTML=u.log.slice(-4).reverse().join("<br>")||"Poko gen anyen"}
-$("pl").onclick=()=>toast("Rechaj kob poko disponib.");
+$("pl").onclick=()=>toast("Mòd depo a poko disponib.");
 Q("[data-m]").forEach(b=>b.onclick=()=>{SFX.click();openSet(b.dataset.m)});
 /* ---- chwa pati ---- */
 let M="machin",free=true;
@@ -302,7 +302,7 @@ async function kick(tx,ty,kz,mine,ar=Math.random(),st="B"){$("ht").textContent="
  const r=!inG?"miss":((kz==tz||near)&&ar<pw)?"save":"goal",e=r=="save"?{x:k[0]*.9+tx*.1,y:k[1]}:{x:tx,y:ty};HOW=ty>1.1?"men":"pye";
  await anim(550,p=>{kk.position.set(KX*(1-p),0,2.6-2.2*p);const w=Math.sin(p*16)*.7;kk.children[1].rotation.x=w;kk.children[2].rotation.x=-w;gk.position.x=Math.sin(p*9)*.3});kk.children[1].rotation.x=-1;kk.children[2].rotation.x=.3;SFX.kick();
  const kp=gk.position.clone();
- await anim(du,p=>{Cm.position.z=5.2-.7*p;Cm.lookAt(0,1.1,GZ);const q=p*p*.4+p*.6,zz=r=="goal"?GZ-1.4:r=="miss"?GZ-3:GZ+.5;ball.position.set(e.x*q,.11+(e.y-.11)*q+Math.sin(Math.PI*p)*ah,(zz)*q);gk.position.x=k[0]*Math.min(1,p*1.6);gk.position.y=(k[1]>1.2?.7:0)*Math.min(1,p*1.6);gk.rotation.z=-Math.sign(k[0]||.001)*(k[0]?1.1:0)*Math.min(1,p*1.6)});
+ await anim(du,p=>{Cm.position.z=5.2-.7*p;Cm.lookAt(0,1.1,GZ);const q=p*p*.4+p*.6,zz=r=="goal"?GZ-1.4:r=="miss"?GZ-3:GZ+.5;ball.position.set(e.x*q,.11+(e.y-.11)*q+Math.sin(Math.PI*p)*ah,(zz)*q);dive(k,p)});
  if(r=="goal"){}
  return r}
 function mark(side,res,i){G.d[side].push(res);$(side?"db":"da").innerHTML=G.d[side].map(x=>x?"●":"✕").join(" ")+" "+"○ ".repeat(Math.max(0,5-G.d[side].length))}
@@ -673,4 +673,137 @@ new MutationObserver(()=>{if(uid)fbdb.ref("presence/"+uid).set({g:$("gm").classL
 /* vwa: si telefòn nan bloke son an, premye touche a lanse l */
 document.addEventListener("pointerdown",()=>document.querySelectorAll("audio[id^=ra]").forEach(a=>a.play().catch(()=>{})),true);
 </script>
+<script>
+/* ---- antrènman, ekip, animasyon ---- */
+/* jwè ak fòm moun: menm lòd pati yo: tòs, 2 janm, 2 bra, tèt */
+fig=function(col,sh){const g=new THREE.Group(),M_=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75}),tone_=[0x6b4028,0x8d5a3b,0xa9744f,0x4f2f1f][Math.random()*4|0],skin=M_(tone_),dark=M_(0x15100d),wht=M_(0xf2f2f2);
+ const add=(o,x,y,z,par)=>{o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
+ const cyl=(r1,r2,h,mat,y,par,x=0)=>{const q=new THREE.CylinderGeometry(r1,r2,h,18);q.translate(0,-h/2,0);return add(new THREE.Mesh(q,mat),x,y,0,par)};
+ const sp=(r,mat,x,y,z,par,sx=1,sy=1,sz=1)=>{const o=add(new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat),x,y,z,par);o.scale.set(sx,sy,sz);return o};
+ const pr=[[.15,0],[.16,.12],[.185,.3],[.235,.46],[.22,.55],[.09,.62]].map(v=>new THREE.Vector2(...v));
+ const to=add(new THREE.Mesh(new THREE.LatheGeometry(pr,20),M_(col)),0,.88,0,g);to.scale.z=.65;
+ [-1,1].forEach(s=>{const l=cyl(.105,.075,.34,M_(sh),.92,g,s*.1);cyl(.07,.058,.1,skin,-.33,l);const kn_=new THREE.Group();kn_.position.y=-.43;l.add(kn_);l.userData.j=kn_;
+  sp(.058,skin,0,0,0,kn_);cyl(.065,.04,.4,wht,0,kn_);sp(.065,dark,0,-.42,-.04,kn_,1,.7,1.9)});
+ [-1,1].forEach(s=>{const a=cyl(.072,.052,.28,M_(col),1.42,g,s*.27);a.rotation.z=s*.12;sp(.085,a.material,0,-.01,0,a);const el=new THREE.Group();el.position.y=-.28;a.add(el);a.userData.j=el;
+  cyl(.047,.032,.28,skin,0,el);const hd=new THREE.Group();hd.name="men";hd.position.y=-.29;el.add(hd);sp(.04,skin,0,-.025,0,hd,1,1.15,.55);
+  [-1.5,-.5,.5,1.5].forEach(i=>cyl(.0105,.0085,.075-Math.abs(i)*.007,skin,-.058,hd,i*.019));const th=cyl(.013,.01,.055,skin,-.015,hd,-s*.036);th.rotation.z=-s*.7});
+ const h=sp(.115,skin,0,1.68,0,g,.95,1.18,1);cyl(.05,.062,.14,skin,1.6,g);sp(.118,dark,0,.03,.01,h,1.02,.88,1.02);
+ [-1,1].forEach(s=>{sp(.014,dark,s*.04,.005,-.108,h);sp(.025,skin,s*.113,-.005,0,h,.5,1,.8)});sp(.02,skin,0,-.028,-.115,h);[-1,1].forEach(s=>sp(.016,dark,s*.04,.028,-.107,h,1.8,.35,.5));sp(.018,M_(0x6e2f2a),0,-.062,-.104,h,1.8,.4,.5);
+ sp(.155,g.children[1].material,0,.92,0,g,1,.7,.7);
+ return g};
+function dive(k,p){const q=Math.min(1,Math.max(0,(p-.12)*1.7)),e=1-(1-q)**3,s=Math.sign(k[0]),fall=Math.max(0,(p-.75)*4);
+ gk.position.x=k[0]*.8*e;gk.position.y=p<.12?-.12*Math.sin(p/.12*Math.PI):Math.max(0,Math.sin(Math.PI*Math.min(1,q*.85))*(k[1]>1.2?.9:.35))*(1-fall*.6);
+ gk.rotation.z=-s*1.25*e;[3,4].forEach((i,j)=>gk.children[i].rotation.z=(j?1:-1)*(.12+2.7*e));
+ gk.children[1].rotation.z=-.35*e;gk.children[2].rotation.z=.35*e}
+(()=>{
+const COL={r:0xc8102e,b:0x0046ad,n:0x14264f,g:0x007a3d,y:0xffd100,w:0xf5f5f5,k:0x151515,s:0x75aadb,o:0xf36c21,m:0x7a1632,p:0x4b2e83};
+const L="HTbr AFrk ZAyg ALrk DZwg DEkr ADbr AOrk AGrk SAgw ARsw AMrb AUbw ATrw AZrb BSyk BHrw BDgr BByb BErw BZbr BJyg BTyo BYrg BOgw BAbw BWsk BRgy BNyk BGwg BFgr BIrw CVbw KHrb CMgr CArw CFbw CLwr CNry CYwy COyn KMgw CGgy CDsr KRrk KPrw CRrb CIog HRrw CUrb DKrw DJsg DMgk EGrw AEwr ECyn ERrg ESrn EEbk SZby USwn ETgy FJws FIwb FRnw GAyb GMrb GEwr GHwr GRbw GDry GTwb GNry GWrg GQrw GYgy HNwb HUrw INog IDrw IQgw IRwr IEgo ISbr ILbw ITgr JMyk JPwr JOwr KZsy KErk KGry KIrb KWbw LAry LSbg LVmw LBrw LRrw LYrg LIbr LTyg LUrw MKry MGwg MYyk MWrk MVrg MLyg MTrw MArg MHbo MUrb MRgy MXgw FMsw MDbr MCrw MNrb MEry MZrk MMyg NAbr NRny NPrb NIsw NEow NGgw NOrn NZbw OMrw UGyk UZwb PKgw PWsy PSrw PAr w PGrk PYrw NLrw PErw PHbw PLwr PTgr QAmw DOnr CZrw ROyn GBwn RUwb RWyb KNgr LCsy SMsw VCyg SBgb WSrw SVbw STgy SNwg RSrw SCrw SLgb SGrw SKwb SIwb SOsw SDrw SSrk LKyn SEyb CHrw SRgw SYwg TJrw TZgb TDby THbr TLrk TGyg TOrw TTrk TNrw TMgw TRrw TVsy UArb... UYws VUry VArw VEyb VNry YErk ZMgo ZWyg".replace("PAr w","PArw").replace("UArb...","UAyb");
+const nm=new Intl.DisplayNames(["fr"],{type:"region"});
+const EKIP={};L.split(" ").forEach(c=>{const k=c.slice(0,2),n=k=="HT"?"Ayiti":nm.of(k),fl_=String.fromCodePoint(...[...k].map(x=>127397+x.charCodeAt(0)));EKIP[n]=[COL[c[2]],COL[c[3]],fl_]});
+let ek="Ayiti";try{const v=localStorage.getItem("pg_ek");if(EKIP[v])ek=v}catch(e){}
+const mk=(t,fn)=>{const b=document.createElement("button");b.className="btn";b.textContent=t;b.style.cssText="width:100%;margin:8px 0 0";b.onclick=fn;return b};
+const ov=document.createElement("div");ov.className="ov";ov.innerHTML='<div class="gl" style="max-height:100%;overflow-y:auto"><h3>Chwazi peyi ou</h3><input placeholder="Chèche yon peyi"><div></div></div>';$("o1").parentNode.appendChild(ov);
+const [,q,list]=ov.firstChild.children,label=()=>EKIP[ek][2]+"\nEkip mwen";
+const sel=mk(label(),()=>{q.value="";q.oninput();ov.classList.add("on")});
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+q.oninput=()=>{list.innerHTML="";Object.keys(EKIP).sort((a,b)=>a.localeCompare(b)).filter(n=>plain(n).includes(plain(q.value))).forEach(n=>{const f=list.appendChild(mk(EKIP[n][2],()=>{ek=n;sel.textContent=label();ov.classList.remove("on");try{localStorage.setItem("pg_ek",n)}catch(e){}}));f.title=n;f.setAttribute("aria-label",n);f.style.cssText="margin:0;font-size:34px;padding:6px 0"})};list.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px";
+list.after(mk("Fèmen",()=>ov.classList.remove("on")));
+let make=false;const mak=()=>{if(make)return;if(!built)return requestAnimationFrame(mak);make=true;const m=new THREE.MeshBasicMaterial({color:0x111111});
+ [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(v=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),m);d.position.set(...v).multiplyScalar(.09);ball.add(d)})};mak();
+const gan=new THREE.MeshStandardMaterial({color:0xd7ff2f});
+const pale=t=>{if(!G||!G.on)return;$("ht").textContent="🎙 "+t;};
+const chwa=a=>a[Math.random()*a.length|0];
+let num=0,non="";const oNum=numTag;numTag=(n,m)=>{num=n;non=m||"";oNum(n,m)};
+const kiyes=mine=>non||(mine?me().name:G.n||"advèsè a");
+const oIn2=input;input=async kp=>{const g=G;pale(kiyes(!kp)+", nimewo "+num+", pral choute. "+chwa(["Èske l ap make, wi ou non?","Gadyen an ap veye l!","Tout estad la ap gade!","Gwo presyon sou do l!"]));
+ const dir=Math.random()<.5?-1:1;await anim(2200,p=>{const w=Math.sin(p*Math.PI*4)*dir*(1-p*p);gk.position.x=w*1.1;gk.position.y=Math.abs(Math.sin(p*Math.PI*8))*.09*(1-p);gk.rotation.z=-w*.18;[3,4].forEach((i,j)=>gk.children[i].rotation.z=(j?1:-1)*(1.1+.5*Math.sin(p*20))*(1-p*.5))});
+ if(G!==g||!g.on)return null;SFX.whistle();whistleRef();return oIn2(kp)};
+const oKick2=kick;kick=async(...a)=>{const r=await oKick2(...a),k=kiyes(a[3]);pale(chwa(r==="goal"?["Gòòòl! "+k+" make!","Li antre! Bèl chout "+k+"!"]:r==="save"?["Gadyen an kenbe l! Ki bèl arè!","Non! Gadyen an di li p ap pase!"]:["Li rate! Boul la ale deyò!","Aaa! "+k+" voye l deyò!"]));return r};
+let foul=null;
+function foulLimen(){const c=ac();if(!c||foul||!snd)return;const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);let v=0;
+ for(let i=0;i<d.length;i++){v=(v+.04*(Math.random()*2-1))/1.02;d[i]=v*3*(.75+.25*Math.sin(i/c.sampleRate*Math.PI*3))}
+ const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;src.loop=true;f.type="bandpass";f.frequency.value=600;f.Q.value=.6;g.gain.value=.18;src.connect(f).connect(g).connect(c.destination);src.start();foul={c,src,f,g}}
+function foulReyaji(r){if(!foul)return;const t=foul.c.currentTime,G_=foul.g.gain,F=foul.f.frequency;G_.cancelScheduledValues(t);F.cancelScheduledValues(t);G_.setTargetAtTime(r==="goal"?.8:.45,t,.08);F.setTargetAtTime(r==="goal"?1100:350,t,.1);G_.setTargetAtTime(.18,t+2,.6);F.setTargetAtTime(600,t+2,.6)}
+function silans(){if(foul){foul.src.stop();foul=null}window.speechSynthesis&&speechSynthesis.cancel()}
+const oKick3=kick;kick=async(...a)=>{const r=await oKick3(...a);if(G&&G.on)foulReyaji(r);return r};
+const oIn3=input;input=kp=>{foulLimen();return oIn3(kp)};
+const oFin3=fin_;fin_=ff=>{oFin3(ff);silans()};
+const oGo=go;go=(id,push)=>{if(id!=="gm")silans();oGo(id,push)};
+$("sn").addEventListener("click",()=>{if(!snd)silans()});
+/* jenou ak koud pliye, lonbraj */
+const bend=()=>{requestAnimationFrame(bend);if(!built)return;if(!R.shadowMap.enabled){R.shadowMap.enabled=true;R.setPixelRatio(Math.min(devicePixelRatio,2));S.traverse(o=>{if(o.isDirectionalLight)o.castShadow=true;if(o.isMesh&&o.geometry.type=="PlaneGeometry"&&o.rotation.x<-1){o.receiveShadow=true;o.material.needsUpdate=true}})}
+ [gk,kk,rf].forEach(f=>{[1,2].forEach(i=>{const l=f.children[i];l.userData.j.rotation.x=-Math.min(1.4,Math.abs(l.rotation.x))*.9});[3,4].forEach(i=>{const a=f.children[i];a.userData.j.rotation.x=.25+Math.abs(a.rotation.x)*.5})})};bend();
+
+const paint=f=>{const[c,s]=EKIP[ek];[0,3,4].forEach(i=>f.children[i].material.color.set(c));[1,2].forEach(i=>f.children[i].material.color.set(s))};
+const oIn=input;input=kp=>{paint(kp?gk:kk);return oIn(kp)};
+const oRe=reset;reset=()=>{oRe();gk.rotation.order="ZYX";gk.traverse(o=>{if(o.name=="men"){o.scale.setScalar(1.35);o.children.forEach(c=>c.material=gan)}});gk.rotation.y=Math.PI;rf.rotation.y=Math.PI-.5;ball.rotation.set(0,0,0);[1,2,3,4].forEach(i=>gk.children[i].rotation.set(0,0,i<3?0:(i==3?-.12:.12)));[3,4].forEach(i=>kk.children[i].rotation.x=0)};
+const oKick=kick;kick=async(...a)=>{const r=await oKick(...a);if(r==="goal"){fete();await woule()}else if(r==="save")await kenbe();return r};
+/* gadyen an tonbe atè ak boul la nan men l */
+async function kenbe(){const x0=gk.position.x,y0=gk.position.y,z0=gk.rotation.z,side=Math.abs(x0)>.5?Math.sign(x0):0,b0=ball.position.clone(),A=[3,4].map(i=>gk.children[i].rotation.z);
+ await anim(850,p=>{const e=p*p;gk.position.y=y0+((side?.22:0)-y0)*e;gk.rotation.z=z0+(-side*1.5-z0)*e;
+  [3,4].forEach((i,j)=>{const a=gk.children[i],d=j?1:-1;a.rotation.z=A[j]+(d*(side?2.95:-.25)-A[j])*p;a.rotation.x=side?0:1.2*p});
+  gk.updateMatrixWorld(true);const h=gk.localToWorld(new THREE.Vector3(0,side?2.08:1.1,side?-.08:-.3));h.y=Math.max(.11,h.y);ball.position.lerpVectors(b0,h,Math.min(1,p*3))});
+ await sleep(500)}
+/* boul la tonbe nan filè a, epi woule soti */
+async function woule(){const x=ball.position.x,y=ball.position.y,z=ball.position.z;
+ await anim(2200,p=>{const t=p*2.2,fall=t<.45?1-(t/.45)**2:Math.abs(Math.sin((t-.45)*6))*.28*Math.max(0,1-(t-.45));
+  const q=Math.max(0,(p-.2)/.8),e=1-(1-q)**2;ball.position.set(x*(1+.08*e),.11+Math.max(0,y-.11)*fall,z+3.2*e);ball.rotation.x=e*29})}
+function fete(){const d=document.createElement("div");d.style.cssText="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5";$("gm").appendChild(d);
+ for(let i=0;i<70;i++){const s=document.createElement("i");s.style.cssText=`position:absolute;top:-12px;left:${Math.random()*100}%;width:7px;height:12px;background:hsl(${Math.random()*360},90%,60%)`;d.appendChild(s);
+  s.animate([{transform:"none"},{transform:`translate(${Math.random()*90-45}px,${innerHeight}px) rotate(${Math.random()*900}deg)`}],{duration:900+Math.random()*700,fill:"forwards"})}
+ anim(1400,p=>{const w=Math.sin(p*Math.PI);kk.position.y=Math.abs(Math.sin(p*Math.PI*3))*.4;kk.children[3].rotation.z=-.12-2.6*w;kk.children[4].rotation.z=.12+2.6*w;Cm.position.x=Math.sin(p*Math.PI*8)*.05*(1-p)});
+ setTimeout(()=>d.remove(),1700)}
+async function antre(){M="solo";const g=G={solo:1,me:0,t:0,on:true,pz:0,gol:0,bet:0,s:[0,0]};stack=[];go("gm",false);$("gm").classList.remove("mt");KX=-.9;if(!built)build();rs();
+ $("na").textContent=me().name;$("nb").textContent="Antrènman";$("da").textContent=$("db").textContent="";
+ const bt=v=>["ca","cb2","cc"].forEach(i=>{$(i).style.display=v?"block":"none";$(i).classList.remove("rd");if(v)$(i).classList.add("dm")});
+ while(G===g&&g.on){reset();rt.textContent="";rt.style.border="3px solid #fbbf24";bt(1);$("ms").textContent="";guide("s","s0");zg.visible=true;drawZ(-1);
+  const p=await input(false);if(G!==g||!g.on)return;zg.visible=false;guide(null);bt(0);
+  const t=p||{x:0,y:.6,t:"B"},res=await kick(t.x,t.y,Math.random()<.8?Math.floor(Math.random()*6):zoneOf(t.x,t.y),1,Math.random(),t.t||"B");
+  if(G!==g||!g.on)return;if(res==="goal")g.gol++;SFX[res]();$("ms").textContent=res==="goal"?"GOOOL!":res==="save"?"Arè!":"Rate!";$("da").textContent=g.gol+" gòl";await sleep(1700)}}
+const oFin=fin_;fin_=ff=>{if(!G.on||!G.solo)return oFin(ff);G.on=false;PZ=false;clearInterval(PT);$("o6").classList.remove("on");guide(null);rt.style.display="none";["ca","cb2","cc"].forEach(i=>$(i).style.display="none");go("hm",false)};
+const tr=mk("🎯\nAntrènman",antre);
+/* 3 bèl bouton */
+const ran=document.createElement("div");ran.className="ran";$("mb").before(ran);ran.append($("mb"),sel,tr);$("mb").firstChild.textContent="💬\nMesaj ";
+const st=document.createElement("style");st.textContent=`.ran{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.ran>.btn{margin:0!important;width:100%!important;min-height:78px;border:1px solid rgba(255,255,255,.18)!important;border-radius:16px;background:linear-gradient(160deg,#2563eb,#1e3a8a)!important;color:#fff!important;font-size:13px;font-weight:700;line-height:2;white-space:pre-line;padding:8px 4px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.ran>.btn:active{transform:scale(.96)}.koup{border:2px solid #fbbf24}.tou{padding:10px;margin:6px 0;border-radius:10px;background:rgba(255,255,255,.08)}`;document.head.appendChild(st);
+/* chanpyona: eliminasyon dirèk */
+const KOUP=[["🥉 Koup Katye",0x78b6e8],["🥈 Koup Nasyonal",0xf2a65a],["🥇 Koup Karayib",0x2bb3b1],["🏆 Koup Mondyal",0x1b2a5c],["👑 Koup Lejand",0x3b1255]],TOU=["Poul, match 1","Poul, match 2","Poul, match 3","Ka final","Demi final","Final"];
+/* 3 premye yo nan poul la, 3 dènye yo pou eliminasyon dirèk */
+const ADV=["DO JM CU TT BS GT","PA CO MX HN CR EC","US CA PE CL UY PT","JP MA NL ES FR AR","SN HR IT DE BR AR"].map(x=>x.split(" "));
+const peyi=k=>nm.of(k),non_=k=>{const n=k=="HT"?"Ayiti":peyi(k);return(EKIP[n]?EKIP[n][2]+" ":"")+n};
+/* chak nivo gen yon gwo lis ekip; yo tire 6 */
+const LIS=["DO JM CU TT BS GT BB GY SR BZ PR NI SV LC","PA CO MX HN CR EC BO PY VE PE GT JM SV CU","US CA PE CL UY PT MX CO EC PA CR PY VE JM","JP MA NL ES FR AR BE CH DK KR SN NG PL AT","SN HR IT DE BR AR FR ES PT NL BE UY MA JP"].map(x=>x.split(" "));
+const tiraj=(n,ansyen=[])=>{const mele=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const l=LIS[n].filter(k=>peyi(k)!==ek);return[...mele(l.filter(k=>!ansyen.includes(k))),...mele(l.filter(k=>ansyen.includes(k)))].slice(0,6)};
+/* eliminasyon: -5 dyaman; a 0, desann yon koup */
+const elimine=c=>{const u=me();u.dy=Math.max(0,(u.dy||0)-5);const desann=u.dy===0&&c.n>0,n=desann?c.n-1:c.n;
+ return[nouvo(n,c.ad)," Ou pa pase. -5 💎 (ou gen "+u.dy+"). "+(desann?"Ou desann nan "+KOUP[n][0]+".":"Ou rete nan "+KOUP[n][0]+".")]};
+const nouvo=(n,ansyen)=>({n,j:0,ad:tiraj(n,ansyen),tb:[[0,0],[0,0],[0,0],[0,0]]});
+const eta=()=>{const u=me();if(!u.ch||!u.ch.tb)u.ch=nouvo(u.ch?u.ch.n:0);if(!u.ch.ad)u.ch.ad=ADV[u.ch.n].slice();return u.ch};
+const klase=c=>[0,1,2,3].sort((a,b)=>c.tb[b][0]-c.tb[a][0]||c.tb[b][1]-c.tb[a][1]||a-b);
+const bay=(c,a,b,d)=>{c.tb[a][0]+=3;c.tb[a][1]+=d;c.tb[b][1]-=d};
+const pn=document.createElement("div");pn.className="ov";pn.innerHTML='<div class="gl koup"></div>';$("o1").parentNode.appendChild(pn);
+function montre(){const c=eta(),box=pn.firstChild,ad=c.ad;box.style.cssText="max-height:100%;overflow-y:auto";
+ let h="<h3>"+KOUP[c.n][0]+"</h3><p>💎 "+(me().dy||0)+" dyaman</p><p><b>Poul "+"ABCDE"[c.n]+"</b></p><table style='width:100%;text-align:left'><tr><th>Ekip</th><th>Pwen</th><th>Dif.</th></tr>"+
+  klase(c).map((i,r)=>"<tr style='"+(i?"":"color:#fbbf24;font-weight:700")+"'><td>"+(r+1)+". "+(i?non_(ad[i-1]):EKIP[ek][2]+" "+me().name.replace(/</g,"")+" (ou)")+"</td><td>"+c.tb[i][0]+"</td><td>"+c.tb[i][1]+"</td></tr>").join("")+"</table><p>2 premye yo kalifye.</p>";
+ h+='<div class="tou">Pwochen match: <b>'+TOU[c.j]+"</b> kont <b>"+non_(ad[c.j])+"</b></div>"+TOU.slice(3).map((t,i)=>'<div class="tou">'+(c.j>i+3?"✅":"🔒")+" "+t+": "+non_(ad[i+3])+"</div>").join("");
+ box.innerHTML=h;
+ box.append(mk("Jwe match la",()=>{pn.classList.remove("on");M="chanp";const k=ad[c.j];start(peyi(k),0,0);G.dif=Math.min(.6,.04+c.n*.1+c.j*.025);G.koup=c.n;G.adv=EKIP[peyi(k)];S.background.set(KOUP[c.n][1]);S.fog.color.set(KOUP[c.n][1])}),mk("Fèmen",()=>pn.classList.remove("on")));pn.classList.add("on")}
+const bch=mk("🏆 Jwe chanpyona (gratis)",montre);$("go").parentNode.appendChild(bch);
+const oOp=openSet;openSet=m=>{oOp(m);bch.style.display=m=="machin"?"":"none"};
+const oSt=start;start=(...a)=>{const r=oSt(...a);S.background.set(0x78b6e8);S.fog.color.set(0x78b6e8);return r};
+const oIn4=input;input=kp=>{if(G.adv){const f=kp?kk:gk;[0,3,4].forEach(i=>f.children[i].material.color.set(G.adv[0]));[1,2].forEach(i=>f.children[i].material.color.set(G.adv[1]))}return oIn4(kp)};
+const oKick4=kick;kick=(x,y,kz,mine,ar,t)=>{if(G&&G.dif){if(mine){if(Math.random()<G.dif)kz=zoneOf(x,y)}else if(Math.random()<G.dif*1.5){x=Math.max(-3.2,Math.min(3.2,x));y=Math.min(2.1,y);if(zoneOf(x,y)==kz)x=x>0?-2.8:2.8}}return oKick4(x,y,kz,mine,ar,t)};
+const oFin4=fin_;fin_=ff=>{const g=G;if(!g.on)return;oFin4(ff);if(g.koup===undefined)return;
+ let c=eta();const w=ff==="opp"||ff!=="me"&&g.s[0]>g.s[1],d=Math.max(1,Math.abs(g.s[0]-g.s[1]));let msg="";
+ if(c.j<3){const o=c.j+1,[a,b]=[[2,3],[1,3],[1,2]][c.j];w?bay(c,0,o,d):bay(c,o,0,d);Math.random()<.5?bay(c,a,b,1):bay(c,b,a,1);c.j++;
+  msg="Ou gen "+c.tb[0][0]+" pwen.";if(c.j==3){if(klase(c).indexOf(0)<2)msg+=" Ou kalifye pou ka final!";else{const[x,m]=elimine(c);c=x;msg+=m}}}
+ else if(!w){const[x,m]=elimine(c);c=x;msg=m}
+ else if(c.j<5){c.j++;msg="Ou kalifye pou "+TOU[c.j]+"!"}
+ else{const u=me(),n=Math.min(c.n+1,KOUP.length-1);u.dy=(u.dy||0)+10;msg="🏆 Ou pase! Ou genyen "+KOUP[c.n][0]+". +10 💎 (ou gen "+u.dy+"). "+(n>c.n?"Ou ap antre nan "+KOUP[n][0]+".":"Ou rete chanpyon nan pi gwo koup la.");c=nouvo(n)}
+ me().ch=c;save();$("ot").innerHTML+="<p>"+msg+"</p>";const back=$("ok").onclick;$("ok").onclick=()=>{$("ok").onclick=back;back();montre()}};
+
+})();
+</script>
+<style>.btn:not(#wc){background:linear-gradient(160deg,#2563eb,#1e3a8a)!important;color:#fff!important}</style>
 </body></html>
